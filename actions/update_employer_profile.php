@@ -1,0 +1,32 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__.'/../includes/functions.php';
+require_once __DIR__.'/../config/database.php';
+$user=require_role('employer');
+verify_csrf();
+$name=post('name');
+$mobile=post('mobile');
+$designation=post('designation');
+$companyName=post('company_name');
+$website=post('website');
+$address=post('address');
+$description=post('company_description');
+
+$db->begin_transaction();
+$stmt=$db->prepare('UPDATE users SET name=?,mobile=? WHERE id=?');
+$stmt->bind_param('ssi',$name,$mobile,$user['id']);
+$stmt->execute();
+$stmt=$db->prepare('SELECT company_id FROM employers WHERE user_id=?');
+$stmt->bind_param('i',$user['id']);
+$stmt->execute();
+$employer=$stmt->get_result()->fetch_assoc();
+$stmt=$db->prepare('UPDATE employers SET designation=? WHERE user_id=?');
+$stmt->bind_param('si',$designation,$user['id']);
+$stmt->execute();
+$stmt=$db->prepare('UPDATE companies SET name=?,website=?,address=?,description=? WHERE id=?');
+$stmt->bind_param('ssssi',$companyName,$website,$address,$description,$employer['company_id']);
+$stmt->execute();
+$db->commit();
+$_SESSION['user']['name']=$name;
+flash('success','Company profile updated.');
+redirect('/CareerConnect/employer_profile.php');

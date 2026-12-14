@@ -1,0 +1,11 @@
+<?php
+$title='Employer Dashboard';require __DIR__.'/includes/header.php';$user=require_role('employer');require __DIR__.'/config/database.php';
+$stmt=$db->prepare('SELECT COUNT(*) c FROM jobs WHERE employer_id=?');$stmt->bind_param('i',$user['id']);$stmt->execute();$jobs=$stmt->get_result()->fetch_assoc()['c'];
+$stmt=$db->prepare('SELECT COUNT(*) c FROM job_applications ja JOIN jobs j ON j.id=ja.job_id WHERE j.employer_id=?');$stmt->bind_param('i',$user['id']);$stmt->execute();$apps=$stmt->get_result()->fetch_assoc()['c'];
+$stmt=$db->prepare('SELECT COUNT(*) c FROM job_applications ja JOIN jobs j ON j.id=ja.job_id WHERE j.employer_id=? AND ja.status="Interview Scheduled"');$stmt->bind_param('i',$user['id']);$stmt->execute();$interviews=$stmt->get_result()->fetch_assoc()['c'];
+$stmt=$db->prepare('SELECT ja.*,j.title,u.name AS applicant_name FROM job_applications ja JOIN jobs j ON j.id=ja.job_id JOIN job_seekers js ON js.id=ja.job_seeker_id JOIN users u ON u.id=js.user_id WHERE j.employer_id=? ORDER BY ja.applied_at DESC LIMIT 5');$stmt->bind_param('i',$user['id']);$stmt->execute();$recent=$stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+?>
+<div class="page-heading"><div><span class="eyebrow">Recruitment workspace</span><h1>Employer dashboard</h1></div><a class="button primary" href="/CareerConnect/post_job.php">Post a job</a></div>
+<section class="stat-grid employer-stats"><article><span>Active listings</span><strong><?=$jobs?></strong></article><article><span>Applicants</span><strong><?=$apps?></strong></article><article><span>Interviews</span><strong><?=$interviews?></strong></article></section>
+<section><div class="section-heading"><h2>Recent applicants</h2><a href="/CareerConnect/manage_applicants.php">Manage applicants</a></div><div class="list-card"><?php foreach($recent as $row):?><article class="application-row"><div><strong><?=e($row['applicant_name'])?></strong><span><?=e($row['title'])?></span></div><span class="status <?=strtolower(str_replace(' ','-',$row['status']))?>"><?=e($row['status'])?></span></article><?php endforeach;if(!$recent):?><div class="empty-state">No applications received yet.</div><?php endif;?></div></section>
+<?php require __DIR__.'/includes/footer.php'; ?>

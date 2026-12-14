@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+*.log
+*.pdf
+/uploads/*
+!/uploads/.htaccess
+/resumes/*
+!/resumes/.htaccess
+.DS_Store
+Thumbs.db
