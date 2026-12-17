@@ -1,6 +1,8 @@
 <?php
 require_once __DIR__ . '/functions.php';
 $user = $_SESSION['user'] ?? null;
+$employerPages = ['employer_dashboard.php','manage_jobs.php','manage_applicants.php','employer_profile.php','post_job.php','applicant_details.php','interview_management.php'];
+$isEmployerPage = $user && $user['role'] === 'employer' && in_array(basename($_SERVER['SCRIPT_NAME'] ?? ''), $employerPages, true);
 ?>
 <!doctype html>
 <html lang="en">
@@ -8,9 +10,9 @@ $user = $_SESSION['user'] ?? null;
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($title ?? 'CareerConnect') ?></title>
-    <link rel="stylesheet" href="/CareerConnect/css/style.css">
+    <link rel="stylesheet" href="/CareerConnect/css/style.css?v=<?=filemtime(__DIR__.'/../css/style.css')?>">
 </head>
-<body>
+<body<?= $isEmployerPage ? ' class="employer-theme"' : '' ?>>
 <header class="topbar">
     <a class="brand" href="/CareerConnect/index.php"><span>CC</span> CareerConnect</a>
     <?php if ($user): ?>

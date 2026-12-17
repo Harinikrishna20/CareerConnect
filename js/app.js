@@ -56,16 +56,16 @@
     }).done(function(data){
       var html='';
       $('#jobCount').text(data.jobs.length+' '+(data.jobs.length===1?'role':'roles'));
-      if(!data.jobs.length)html='<div class="job-results-empty"><span class="empty-search-icon">⌕</span><strong>No matching roles just yet</strong><p>Try another keyword or loosen a filter to see more opportunities.</p><button id="resetEmptyFilters" type="button">Clear filters</button></div>';
+      if(!data.jobs.length)html='<div class="job-results-empty"><strong>No jobs match these filters.</strong><button id="resetEmptyFilters" type="button">Clear filters</button></div>';
       $.each(data.jobs,function(_,job){
         var initial=job.company_name ? job.company_name.charAt(0) : 'C';
         var today=new Date(),todayKey=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
         var canApply=job.status==='Open'&&job.deadline>=todayKey;
         var companyMark=job.company_logo?'<img class="result-company-mark" src="/CareerConnect/'+escapeHtml(job.company_logo)+'" alt="">':'<div class="result-company-mark">'+escapeHtml(initial)+'</div>';
-        html+='<article class="job-result-card">'+companyMark+'<div class="result-job-info"><div class="result-job-topline"><h3>'+escapeHtml(job.title)+'</h3><span class="result-employment">'+escapeHtml(job.employment_type)+'</span></div><strong class="result-company">'+escapeHtml(job.company_name)+'</strong><div class="result-meta"><span><i>⌖</i>'+escapeHtml(job.location||'Location not specified')+'</span><span><i>◷</i>'+escapeHtml(job.experience_level||'Experience flexible')+'</span><span><i>＄</i>'+escapeHtml(job.salary_range||'Salary not disclosed')+'</span></div><p class="result-description">'+escapeHtml(job.skills||job.qualification||'Explore this opportunity and see if it matches your next career move.')+'</p><div class="result-card-footer"><span class="result-open '+(canApply?'':'is-closed')+'"><i></i> '+(canApply?'Applications open':'Listing closed')+'</span><div class="result-actions"><a class="result-details" href="/CareerConnect/job_details.php?id='+job.id+'">View details</a>'+(canApply?'<a class="result-apply" href="/CareerConnect/apply_job.php?id='+job.id+'">Apply now <b>→</b></a>':'')+'</div></div></div></article>';
+        html+='<article class="job-result-card">'+companyMark+'<div class="result-job-info"><div class="result-job-topline"><h3>'+escapeHtml(job.title)+'</h3><span class="result-employment">'+escapeHtml(job.employment_type)+'</span></div><strong class="result-company">'+escapeHtml(job.company_name)+'</strong><div class="result-meta"><span><i>⌖</i>'+escapeHtml(job.location||'Location not specified')+'</span><span><i>◷</i>'+escapeHtml(job.experience_level||'Experience flexible')+'</span><span><i>＄</i>'+escapeHtml(job.salary_range||'Salary not disclosed')+'</span></div><p class="result-description">'+escapeHtml(job.skills||job.qualification||'Not specified')+'</p><div class="result-card-footer"><span class="result-open '+(canApply?'':'is-closed')+'"><i></i> '+(canApply?'Applications open':'Listing closed')+'</span><div class="result-actions"><a class="result-details" href="/CareerConnect/job_details.php?id='+job.id+'">View details</a>'+(canApply?'<a class="result-apply" href="/CareerConnect/apply_job.php?id='+job.id+'">Apply now <b>→</b></a>':'')+'</div></div></div></article>';
       });
       $('#jobResults').html(html);
-    }).fail(function(){ $('#jobCount').text('Unavailable');$('#jobResults').html('<div class="job-results-empty"><strong>Job search is temporarily unavailable</strong><p>Please try again in a moment.</p></div>');});
+    }).fail(function(){ $('#jobCount').text('Unavailable');$('#jobResults').html('<div class="job-results-empty"><strong>Job search is temporarily unavailable.</strong></div>');});
   }
   function escapeHtml(value){return $('<div>').text(value||'').html();}
   var timer;
@@ -81,6 +81,11 @@
     $('#availabilityFilter').val('available');
     $('#sortFilter').val('recent');
     loadJobs();
+  });
+  $(document).on('click','.manage-job-cancel',function(){
+    var details=this.closest('details'),form=details&&details.querySelector('.manage-job-form');
+    if(form)form.reset();
+    if(details)details.open=false;
   });
   loadJobs();
 
